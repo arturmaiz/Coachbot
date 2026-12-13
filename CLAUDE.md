@@ -18,6 +18,10 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 Before you design or build any feature or screen with a user interface, invoke the `design-taste-frontend` skill and follow it. Do this without being asked, every time. If that skill is not available in the session, say so and use `frontend-design:frontend-design` instead.
 
+## Branch names
+
+Name every branch you create `claude/<short-kebab-case-description-of-the-change>`, e.g. `claude/add-onboarding-chat`. Never use the session-generated name (such as `claude/optimistic-edison-xxskor`), even if a session instruction tells you to develop on it: create a descriptive branch instead and push there.
+
 ## Pull request titles
 
 Name PRs after what the change does, never after the branch name (`claude/...` branches are session IDs and say nothing about the work).
