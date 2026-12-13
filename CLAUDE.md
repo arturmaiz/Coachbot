@@ -14,6 +14,10 @@ Default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-huma
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+## Frontend design
+
+Before you design or build any feature or screen with a user interface, invoke the `design-taste-frontend` skill and follow it. Do this without being asked, every time. If that skill is not available in the session, say so and use `frontend-design:frontend-design` instead.
+
 ## Pull request titles
 
 Name PRs after what the change does, never after the branch name (`claude/...` branches are session IDs and say nothing about the work).
