@@ -13,3 +13,11 @@ Default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-huma
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Pull request titles
+
+Name PRs after what the change does, never after the branch name (`claude/...` branches are session IDs and say nothing about the work).
+
+- Format: a short imperative phrase, under 70 characters, that names the feature, fix, or area changed. Examples: `Add daily workout reminder`, `Fix login redirect loop`, `Add project skills folder for cloud sessions`.
+- Base the title on the full diff against the base branch, not on the first commit or the session prompt.
+- If a PR covers several unrelated changes, split it or name the main one.
