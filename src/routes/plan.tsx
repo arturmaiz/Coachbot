@@ -1,8 +1,14 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { CheckIcon, PencilSimpleIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import {
+  CheckIcon,
+  PencilSimpleIcon,
+  PlayCircleIcon,
+  WarningCircleIcon,
+} from '@phosphor-icons/react'
 import { AppShell } from '#/components/AppShell'
 import { Button } from '#/components/Button'
+import { ExerciseDemoSheet } from '#/components/ExerciseDemoSheet'
 import { draftPlan } from '#/lib/sample-data'
 
 export const Route = createFileRoute('/plan')({ component: Plan })
@@ -11,6 +17,7 @@ function Plan() {
   const navigate = useNavigate()
   const [status, setStatus] = useState<'draft' | 'active'>('draft')
   const [day, setDay] = useState(0)
+  const [demo, setDemo] = useState<string | null>(null)
   const plan = draftPlan
   const session = plan.sessions[day]
   const totalSets = session.exercises.reduce((n, e) => n + e.sets, 0)
@@ -90,6 +97,14 @@ function Plan() {
                     <div>
                       <p className="text-[15px] font-medium">{ex.exercise}</p>
                       <p className="mt-0.5 text-sm text-zinc-500">{ex.muscles}</p>
+                      <button
+                        type="button"
+                        onClick={() => setDemo(ex.exercise)}
+                        className="-ml-1.5 mt-1.5 inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm font-medium text-[var(--color-accent-600)] transition-colors hover:bg-[var(--color-accent-50)] hover:text-[var(--color-accent-700)] active:scale-[0.98]"
+                      >
+                        <PlayCircleIcon size={18} weight="fill" />
+                        Watch how
+                      </button>
                       {ex.note && (
                         <p className="mt-2 flex items-start gap-1.5 text-sm text-amber-800">
                           <WarningCircleIcon size={16} className="mt-0.5 shrink-0" />
@@ -117,6 +132,7 @@ function Plan() {
           </dl>
         </div>
       </div>
+      <ExerciseDemoSheet exercise={demo} onClose={() => setDemo(null)} />
     </AppShell>
   )
 }
