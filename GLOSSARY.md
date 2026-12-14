@@ -31,5 +31,13 @@ What the Trainee wants to achieve, in their own words; any goal is allowed, not 
 _Avoid_: Objective, target, program type
 
 **Workout Plan**:
-The training program the Coach generates for one Trainee.
+The training program the Coach proposes for one Trainee, covering its length, exercises, sets, reps and rest; the Trainee can change any part of it.
 _Avoid_: Program, routine, schedule
+
+**Exercise**:
+One named movement, such as bench press, that can appear in a Workout Plan; variants of the same name count as one Exercise.
+_Avoid_: Move, lift, drill
+
+**Exercise Library**:
+Every Exercise the Coach has used so far, which grows whenever the Coach uses a new one.
+_Avoid_: Catalogue, exercise database
