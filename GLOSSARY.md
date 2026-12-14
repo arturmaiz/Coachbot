@@ -57,3 +57,7 @@ _Avoid_: Move, lift, drill
 **Exercise Library**:
 Every Exercise the Coach has used so far, which grows whenever the Coach uses a new one.
 _Avoid_: Catalogue, exercise database
+
+**Exercise Demo**:
+The video tutorial of an Exercise that Coachbot plays inside the app: the most-watched YouTube tutorial that clearly shows that Exercise, with the next best ones as alternatives.
+_Avoid_: Exercise video, how-to clip

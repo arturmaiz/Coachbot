@@ -2,7 +2,8 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpIcon } from '@phosphor-icons/react'
 import { AppShell } from '#/components/AppShell'
-import { onboardingChat } from '#/lib/sample-data'
+import { ExerciseDemo } from '#/components/ExerciseDemo'
+import { draftPlan, onboardingChat } from '#/lib/sample-data'
 import type { ChatMessage } from '#/lib/sample-data'
 
 export const Route = createFileRoute('/coach')({ component: Coach })
@@ -11,7 +12,9 @@ function Coach() {
   const navigate = useNavigate()
   const [messages, setMessages] = useState<Array<ChatMessage>>(onboardingChat)
   const [draft, setDraft] = useState('')
-  const [thinking, setThinking] = useState(false)
+  // The message the preview Coach is "thinking" about, if any.
+  const [pending, setPending] = useState<string | null>(null)
+  const thinking = pending !== null
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -19,26 +22,20 @@ function Coach() {
   }, [messages, thinking])
 
   useEffect(() => {
-    if (!thinking) return
+    if (pending === null) return
     const t = setTimeout(() => {
-      setMessages((m) => [
-        ...m,
-        {
-          from: 'coach',
-          text: "In the real app I'd answer here and update your plan. This preview only has sample replies.",
-        },
-      ])
-      setThinking(false)
+      setMessages((m) => [...m, previewReply(pending)])
+      setPending(null)
     }, 1400)
     return () => clearTimeout(t)
-  }, [thinking])
+  }, [pending])
 
   function send(text: string) {
     if (!text.trim()) return
     if (text === 'Show my Draft Plan') return void navigate({ to: '/plan' })
     setMessages((m) => [...m, { from: 'trainee', text }])
     setDraft('')
-    setThinking(true)
+    setPending(text)
   }
 
   return (
@@ -111,6 +108,40 @@ function Coach() {
   )
 }
 
+const ASKS_HOW = /\bhow\b|\bshow me\b|\bform\b|\bvideo\b|\bdemo\b|don'?t know|not sure|what is/i
+
+/** The Exercise from the Draft Plan that a message names, if any. */
+function mentionedExercise(text: string) {
+  const said = ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `
+  for (const session of draftPlan.sessions) {
+    for (const { exercise } of session.exercises) {
+      const name = exercise.toLowerCase().replace(/[^a-z0-9]+/g, ' ')
+      // "Barbell bench press" is also asked about as "bench press".
+      const short = name.split(' ').slice(1).join(' ')
+      if (said.includes(` ${name} `)) return exercise
+      if (short.includes(' ') && said.includes(` ${short} `)) return exercise
+    }
+  }
+  return null
+}
+
+// Stands in for the real Coach until it calls the Claude API. The real Coach
+// shows a demo with the show_exercise_demo tool in #/lib/coach-tools.
+function previewReply(text: string): ChatMessage {
+  const exercise = mentionedExercise(text)
+  if (exercise && ASKS_HOW.test(text)) {
+    return {
+      from: 'coach',
+      text: `Here is the most-watched form tutorial for the ${exercise.toLowerCase()}. Watch it once before your first set, then start light.`,
+      demo: exercise,
+    }
+  }
+  return {
+    from: 'coach',
+    text: "In the real app I'd answer here and update your plan. This preview only has sample replies. Try asking how to do an Exercise from your plan.",
+  }
+}
+
 function Bubble({
   message,
   index,
@@ -123,7 +154,7 @@ function Bubble({
   const coach = message.from === 'coach'
   return (
     <div
-      className={`rise flex max-w-[85%] flex-col gap-2 ${coach ? 'self-start' : 'items-end self-end'}`}
+      className={`rise flex max-w-[85%] flex-col gap-2 ${coach ? 'self-start' : 'items-end self-end'} ${message.demo ? 'w-full sm:max-w-md' : ''}`}
       style={{ '--i': Math.min(index, 8) } as React.CSSProperties}
     >
       <p
@@ -135,6 +166,11 @@ function Bubble({
       >
         {message.text}
       </p>
+      {message.demo && (
+        <div className="rounded-2xl bg-white p-2.5 pb-3 shadow-[0_0_0_1px_rgba(24,24,27,0.06)]">
+          <ExerciseDemo exercise={message.demo} />
+        </div>
+      )}
       {message.chips && (
         <div className="flex flex-wrap gap-2">
           {message.chips.map((c) => (

@@ -140,6 +140,8 @@ export type ChatMessage = {
   from: 'coach' | 'trainee'
   text: string
   chips?: Array<string>
+  /** An Exercise whose Exercise Demo the Coach shows under the text. */
+  demo?: string
 }
 
 export const onboardingChat: Array<ChatMessage> = [
@@ -168,6 +170,6 @@ export const onboardingChat: Array<ChatMessage> = [
   {
     from: 'coach',
     text: "Thanks. I'll keep heavy overhead pressing out and use landmine presses instead. I have everything I need. Your Draft Plan is ready: 6 weeks, 4 Sessions a week.",
-    chips: ['Show my Draft Plan'],
+    chips: ['Show my Draft Plan', 'How do I do a Romanian deadlift?'],
   },
 ]
