@@ -18,6 +18,10 @@ _Avoid_: Trainer, bot, assistant, agent
 The first conversation between the Coach and a new Trainee, which collects what the Coach needs to generate the first Workout Plan.
 _Avoid_: Setup, intake, questionnaire
 
+**Profile**:
+The Trainee's saved Onboarding answers, such as their Goal, experience, available days, equipment and injuries; editing it does not change the Workout Plan by itself.
+_Avoid_: Settings, account, intake form
+
 **Goal**:
 What the Trainee wants to achieve, in their own words; any goal is allowed, not a fixed list.
 _Avoid_: Objective, target, program type
