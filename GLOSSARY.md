@@ -26,6 +26,10 @@ _Avoid_: Bot, assistant, AI trainer
 The first conversation between the Coach and a new Trainee, which collects what the Coach needs to generate the first Workout Plan.
 _Avoid_: Setup, intake, questionnaire
 
+**Goal**:
+What the Trainee wants to achieve, in their own words; any goal is allowed, not a fixed list.
+_Avoid_: Objective, target, program type
+
 **Workout Plan**:
 The training program the Coach generates for one Trainee.
 _Avoid_: Program, routine, schedule
