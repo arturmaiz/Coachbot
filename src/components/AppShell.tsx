@@ -10,7 +10,7 @@ import type { ReactNode } from 'react'
 const tabs = [
   { to: '/coach', label: 'Coach', Icon: ChatCircleTextIcon },
   { to: '/plan', label: 'Plan', Icon: BarbellIcon },
-  { to: '/history', label: 'Past Plans', Icon: ClockCounterClockwiseIcon },
+  { to: '/history', label: 'History', Icon: ClockCounterClockwiseIcon },
   { to: '/profile', label: 'Profile', Icon: UserCircleIcon },
 ] as const
 
@@ -112,7 +112,7 @@ export function PreviewTag({ className = '' }: { className?: string }) {
     <p
       className={`rounded-lg border border-dashed border-zinc-300 px-3 py-2 text-xs leading-relaxed text-zinc-500 ${className}`}
     >
-      Preview with sample data. Nothing is saved yet.
+      Saved on this browser only.
     </p>
   )
 }

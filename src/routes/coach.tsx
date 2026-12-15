@@ -2,45 +2,79 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpIcon } from '@phosphor-icons/react'
 import { AppShell } from '#/components/AppShell'
-import { onboardingChat } from '#/lib/sample-data'
+import { useTraining } from '#/lib/useTraining'
+import { interpret } from '#/lib/coachAI'
+import { reply, week, reportsPain } from '#/lib/training'
 import type { ChatMessage } from '#/lib/sample-data'
 
 export const Route = createFileRoute('/coach')({ component: Coach })
 
 function Coach() {
   const navigate = useNavigate()
-  const [messages, setMessages] = useState<Array<ChatMessage>>(onboardingChat)
+  const { state, save, error, ready } = useTraining()
+  const messages = state.messages
   const [draft, setDraft] = useState('')
-  const [thinking, setThinking] = useState(false)
+  const [busy, pending] = useState(false)
+  const [notice, notify] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
-
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [messages, thinking])
-
-  useEffect(() => {
-    if (!thinking) return
-    const t = setTimeout(() => {
-      setMessages((m) => [
-        ...m,
-        {
-          from: 'coach',
-          text: "In the real app I'd answer here and update your plan. This preview only has sample replies.",
-        },
-      ])
-      setThinking(false)
-    }, 1400)
-    return () => clearTimeout(t)
-  }, [thinking])
-
+    endRef.current?.scrollIntoView({ block: 'end' })
+  }, [messages])
+  if (!ready) return null
   function send(text: string) {
-    if (!text.trim()) return
-    if (text === 'Show my Draft Plan') return void navigate({ to: '/plan' })
-    setMessages((m) => [...m, { from: 'trainee', text }])
-    setDraft('')
-    setThinking(true)
+    if (!busy) void submit(text)
   }
-
+  async function submit(text: string) {
+    if (!text.trim()) return
+    if (text === 'View plan') return void navigate({ to: '/plan' })
+    let next = reply(state, text)
+    notify('')
+    if (
+      import.meta.env.DEV &&
+      state.ai &&
+      !reportsPain(text) &&
+      state.goal &&
+      !messages.at(-1)?.chips?.includes(text)
+    ) {
+      pending(true)
+      try {
+        const data = JSON.stringify({
+          goal: state.goal,
+          days: state.days,
+          recent: messages.slice(-5),
+          workouts: state.logs
+            .slice(-5)
+            .map(({ date, session, minutes, effort }) => ({
+              date,
+              session,
+              minutes,
+              effort,
+            })),
+          request: text,
+        })
+        const answer = await interpret({ data })
+        if (!answer) notify('Claude unavailable. Using local coaching.')
+        else if (answer.command) {
+          next = reply(state, answer.command)
+          next.messages[next.messages.length - 2] = { from: 'trainee', text }
+        } else if (answer.message)
+          next = {
+            ...state,
+            messages: [
+              ...messages,
+              { from: 'trainee', text },
+              { from: 'coach', text: answer.message, chips: ['View plan'] },
+            ],
+          }
+      } catch {
+        notify('Claude unavailable. Using local coaching.')
+      } finally {
+        pending(false)
+      }
+    }
+    if (save(next)) setDraft('')
+  }
+  const summary = week(state)
   return (
     <AppShell
       title="Coach"
@@ -50,25 +84,31 @@ function Coach() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--color-accent-500)] opacity-40" />
             <span className="relative inline-flex size-2 rounded-full bg-[var(--color-accent-500)]" />
           </span>
-          Onboarding
+          {state.active ? 'Training' : 'Getting started'}
         </span>
       }
     >
       <div className="mx-auto flex max-w-2xl flex-col gap-4 pb-24">
         {messages.map((m, i) => (
-          <Bubble key={i} message={m} index={i} onChip={send} />
+          <Bubble
+            key={i}
+            message={i === messages.length - 1 ? m : { ...m, chips: undefined }}
+            index={i}
+            onChip={send}
+          />
         ))}
-        {thinking && (
-          <div className="flex gap-1.5 self-start rounded-2xl rounded-bl-md bg-white px-4 py-3.5 shadow-[0_0_0_1px_rgba(24,24,27,0.06)]">
-            {[0, 1, 2].map((d) => (
-              <span
-                key={d}
-                className="size-1.5 animate-bounce rounded-full bg-zinc-400"
-                style={{ animationDelay: `${d * 140}ms` }}
-              />
-            ))}
-          </div>
+        {state.checkIns && state.active && (
+          <Bubble
+            message={{
+              from: 'coach',
+              text: `This week · ${summary.count} of ${state.days} sessions. Last week · ${summary.last}. ${summary.advice}`,
+            }}
+            index={0}
+            onChip={send}
+          />
         )}
+        <p role="status">{busy ? 'Thinking…' : notice}</p>
+        <p role="alert">{error}</p>
         <div ref={endRef} />
       </div>
 
@@ -84,7 +124,9 @@ function Coach() {
             Message your Coach
           </label>
           <textarea
+            disabled={busy}
             id="msg"
+            maxLength={500}
             rows={1}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -99,7 +141,7 @@ function Coach() {
           />
           <button
             type="submit"
-            disabled={!draft.trim() || thinking}
+            disabled={busy || !draft.trim()}
             aria-label="Send"
             className="grid size-10 shrink-0 place-items-center rounded-xl bg-zinc-900 text-white transition-transform active:scale-[0.96] disabled:bg-zinc-200 disabled:text-zinc-400"
           >
